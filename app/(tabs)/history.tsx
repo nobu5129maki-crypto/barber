@@ -33,7 +33,7 @@ export default function HistoryScreen() {
         </View>
       ) : (
         items.map((rec) => {
-          const thumb = rec.idealPhotoUri || rec.currentPhotoUri;
+          const thumb = rec.idealPhotoUri;
           return (
             <View key={rec.id} style={styles.item}>
               {thumb ? (

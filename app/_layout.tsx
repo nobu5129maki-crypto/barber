@@ -51,6 +51,7 @@ function RootNavigator() {
         <Stack.Screen name="login" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="record" options={{ title: '散髪を記録', presentation: 'card' }} />
+        <Stack.Screen name="current" options={{ title: 'いまの髪型', presentation: 'card' }} />
         <Stack.Screen name="compare" options={{ title: '写真を比較' }} />
         <Stack.Screen name="+not-found" />
       </Stack>

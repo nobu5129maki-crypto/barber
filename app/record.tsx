@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput } from 'react-native';
+import { Alert, StyleSheet, TextInput } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 
 import { PhotoSourceButtons } from '@/components/PhotoSourceButtons';
@@ -17,24 +17,24 @@ export default function RecordScreen() {
   const [date, setDate] = useState(isoToday());
   const [memo, setMemo] = useState('');
   const [idealUri, setIdealUri] = useState<string | undefined>();
-  const [currentUri, setCurrentUri] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
 
   const onSave = async () => {
     if (!date) return;
+    if (!idealUri) {
+      Alert.alert(
+        '散髪直後の写真が必要です',
+        '履歴に載せるのは「散髪した日」の記録です。伸びだけ記録する場合はホームの「いまの髪型を撮る」を使ってください。',
+      );
+      return;
+    }
     setSaving(true);
     try {
-      // 履歴は「散髪直後（理想）」を表示。理想だけ未入力で「いま」だけ撮った場合は理想として扱う
-      let ideal = idealUri;
-      const current = currentUri;
-      if (!ideal && current) ideal = current;
-
       const record: HaircutRecord = {
         id: `r_${Date.now()}`,
         date,
         memo: memo.trim() || undefined,
-        idealPhotoUri: ideal,
-        currentPhotoUri: current && current !== ideal ? current : undefined,
+        idealPhotoUri: idealUri,
       };
       await addRecord(record);
       router.back();
@@ -48,7 +48,7 @@ export default function RecordScreen() {
       <Stack.Screen options={{ title: '散髪を記録' }} />
       <ScreenContainer scroll>
         <AppText muted style={styles.lead}>
-          散髪日と写真を残しましょう。カメラでも、端末の写真から選んでも大丈夫です。
+          散髪した日と、直後の写真を履歴に残します。
         </AppText>
 
         <AppText style={styles.label}>散髪した日（YYYY-MM-DD）</AppText>
@@ -56,15 +56,9 @@ export default function RecordScreen() {
 
         <PhotoSourceButtons
           label="理想の状態（散髪直後）"
-          hint="履歴に載るメインの写真です。散髪した直後の写真をここに登録してください。"
+          hint="履歴に載る写真です。"
           uri={idealUri}
           onChange={(u) => setIdealUri(u)}
-        />
-        <PhotoSourceButtons
-          label="いまの髪型（任意）"
-          hint="散髪から伸ばしている途中の記録用です。比較画面の「いま」に使います。"
-          uri={currentUri}
-          onChange={(u) => setCurrentUri(u)}
         />
 
         <AppText style={styles.label}>メモ</AppText>

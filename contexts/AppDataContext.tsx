@@ -13,6 +13,7 @@ type AppDataContextValue = {
   records: HaircutRecord[];
   addRecord: (record: HaircutRecord) => Promise<void>;
   deleteRecord: (id: string) => Promise<void>;
+  updateCurrentPhoto: (uri: string | undefined) => Promise<void>;
   persistSettings: (next: AppSettings) => Promise<void>;
 };
 
@@ -78,9 +79,27 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     await deleteLocalImageIfExists(target.currentPhotoUri);
   }, []);
 
+  const updateCurrentPhoto = useCallback(async (uri: string | undefined) => {
+    const persisted = await loadPersistedAppData();
+    const prev = persisted.settings.currentPhotoUri;
+    const next: AppSettings = { ...persisted.settings, currentPhotoUri: uri };
+    await saveSettings(next);
+    setSettings(next);
+    if (prev && prev !== uri) await deleteLocalImageIfExists(prev);
+  }, []);
+
   const value = useMemo(
-    () => ({ hydrated, settings, setSettings, records, addRecord, deleteRecord, persistSettings }),
-    [hydrated, settings, records, addRecord, deleteRecord, persistSettings],
+    () => ({
+      hydrated,
+      settings,
+      setSettings,
+      records,
+      addRecord,
+      deleteRecord,
+      updateCurrentPhoto,
+      persistSettings,
+    }),
+    [hydrated, settings, records, addRecord, deleteRecord, updateCurrentPhoto, persistSettings],
   );
 
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;

@@ -10,7 +10,7 @@ function clampWeeks(n) {
 }
 
 const defaultState = () => ({
-  settings: { intervalWeeks: 4, idealPhotoUri: "", notifyEnabled: true },
+  settings: { intervalWeeks: 4, idealPhotoUri: "", currentPhotoUri: "", notifyEnabled: true },
   records: [],
 });
 
@@ -113,10 +113,12 @@ function renderHome(root) {
       }
     </div>
     <button type="button" class="btn" id="goRecord">散髪を記録する</button>
+    <button type="button" class="btn secondary" id="goCurrent">いまの髪型を撮る</button>
     <button type="button" class="btn secondary" id="goCompare">写真を比較する</button>
     ${ideal ? `<p class="muted">理想の状態の写真を保存済みです。</p>` : `<p class="muted">記録時に「理想の状態」の写真を撮っておくと比較しやすくなります。</p>`}
   `;
   root.querySelector("#goRecord").onclick = () => showPanel("record");
+  root.querySelector("#goCurrent").onclick = () => showPanel("currentPhoto");
   root.querySelector("#goCompare").onclick = () => showPanel("compare");
 }
 
@@ -151,7 +153,7 @@ function renderHistory(root) {
   items.forEach((rec) => {
     const div = document.createElement("div");
     div.className = "card history-item";
-    const thumb = rec.idealPhotoUri || rec.currentPhotoUri;
+    const thumb = rec.idealPhotoUri;
     div.innerHTML = `${thumb ? `<img src="${thumb}" alt="" />` : `<div class="ph"></div>`}
       <div class="history-body"><strong>${formatJa(rec.date)}</strong><p class="muted">${rec.memo || "メモなし"}</p></div>
       <button type="button" class="history-delete" data-id="${rec.id}">削除</button>`;
@@ -289,7 +291,7 @@ function renderRecord(root) {
       <label class="block">散髪した日</label>
       <input type="date" id="cutDate" value="${todayIso()}" />
       ${photoBlockHtml("ideal", "理想の状態（散髪直後）— 履歴に載ります")}
-      ${photoBlockHtml("current", "いまの髪型（任意）— 伸びの記録・比較の「いま」用")}
+      <p class="muted">伸びだけ記録する場合はホームの「いまの髪型を撮る」を使ってください。</p>
       <label class="block">メモ</label>
       <textarea id="memo" placeholder="店名・スタイルなど"></textarea>
       <button type="button" class="btn" id="saveRecord">保存する</button>
@@ -297,29 +299,22 @@ function renderRecord(root) {
     </div>
   `;
   const idealDraft = bindPhotoPicker(root, "ideal");
-  const currentDraft = bindPhotoPicker(root, "current");
   const hideHint = (key) => {
     const el = root.querySelector(`#${key}Hint`);
     if (el) el.hidden = true;
   };
   root.querySelector("#idealCamera").addEventListener("change", () => hideHint("ideal"));
   root.querySelector("#idealGallery").addEventListener("change", () => hideHint("ideal"));
-  root.querySelector("#currentCamera").addEventListener("change", () => hideHint("current"));
-  root.querySelector("#currentGallery").addEventListener("change", () => hideHint("current"));
 
   root.querySelector("#cancelRecord").onclick = () => showPanel("home");
   root.querySelector("#saveRecord").onclick = async () => {
     const date = root.querySelector("#cutDate").value;
     if (!date) return alert("日付を選んでください");
-    const rec = { id: uid(), date, memo: root.querySelector("#memo").value.trim() };
-    let ideal = idealDraft.uri;
-    const current = currentDraft.uri;
-    if (!ideal && current) ideal = current;
-    if (ideal) {
-      rec.idealPhotoUri = ideal;
-      state.settings.idealPhotoUri = ideal;
+    if (!idealDraft.uri) {
+      return alert("散髪直後の写真を登録してください。伸びだけ記録する場合はホームの「いまの髪型を撮る」を使ってください。");
     }
-    if (current && current !== ideal) rec.currentPhotoUri = current;
+    const rec = { id: uid(), date, memo: root.querySelector("#memo").value.trim(), idealPhotoUri: idealDraft.uri };
+    state.settings.idealPhotoUri = idealDraft.uri;
     state.records.push(rec);
     saveState(state);
     maybeNotify();
@@ -328,9 +323,30 @@ function renderRecord(root) {
   };
 }
 
+function renderCurrentPhoto(root) {
+  root.innerHTML = `
+    <h1>いまの髪型</h1>
+    <p class="muted">伸びの確認用です。履歴には載りません。</p>
+    <div class="card">
+      ${photoBlockHtml("grow", "いまの髪型")}
+      <button type="button" class="btn" id="saveCurrent">保存する</button>
+      <button type="button" class="btn secondary" id="cancelCurrent">キャンセル</button>
+    </div>
+  `;
+  const draft = bindPhotoPicker(root, "grow");
+  root.querySelector("#cancelCurrent").onclick = () => showPanel("home");
+  root.querySelector("#saveCurrent").onclick = () => {
+    if (!draft.uri) return alert("写真を選ぶか撮影してください。");
+    state.settings.currentPhotoUri = draft.uri;
+    saveState(state);
+    showPanel("home");
+    render();
+  };
+}
+
 function renderCompare(root) {
   const ideal = state.settings.idealPhotoUri || lastRecord()?.idealPhotoUri || "";
-  const current = lastRecord()?.currentPhotoUri || "";
+  const current = state.settings.currentPhotoUri || lastRecord()?.currentPhotoUri || "";
   root.innerHTML = `
     <h1>写真を比較</h1>
     <p class="muted">理想と現在を並べて、伸び具合の目安にしてください。</p>
@@ -343,11 +359,18 @@ function renderCompare(root) {
   root.querySelector("#backHome").onclick = () => showPanel("home");
 }
 
-const panels = { home: renderHome, history: renderHistory, settings: renderSettings, record: renderRecord, compare: renderCompare };
+const panels = {
+  home: renderHome,
+  history: renderHistory,
+  settings: renderSettings,
+  record: renderRecord,
+  currentPhoto: renderCurrentPhoto,
+  compare: renderCompare,
+};
 let activeTab = "home";
 
 function showPanel(name) {
-  if (name === "record" || name === "compare") {
+  if (name === "record" || name === "compare" || name === "currentPhoto") {
     activeTab = "home";
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === "home"));
   }
@@ -358,7 +381,7 @@ function showPanel(name) {
 
 function render() {
   const panel = document.getElementById("app").dataset.panel;
-  if (panel === "record" || panel === "compare") {
+  if (panel === "record" || panel === "compare" || panel === "currentPhoto") {
     panels[panel](document.getElementById("app"));
     return;
   }

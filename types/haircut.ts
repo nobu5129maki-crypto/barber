@@ -9,6 +9,8 @@ export type HaircutRecord = {
 export type AppSettings = {
   intervalWeeks: number;
   idealPhotoUri?: string;
+  /** 伸び確認用（履歴には載せない） */
+  currentPhotoUri?: string;
   lastHaircutDate?: string;
   notifyEnabled: boolean;
   notifyHour: number;

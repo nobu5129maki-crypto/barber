@@ -11,7 +11,7 @@ export default function CompareScreen() {
   const { settings, records } = useAppData();
   const last = getLatestRecord(records);
   const ideal = settings.idealPhotoUri || last?.idealPhotoUri;
-  const current = last?.currentPhotoUri;
+  const current = settings.currentPhotoUri || last?.currentPhotoUri;
 
   return (
     <>

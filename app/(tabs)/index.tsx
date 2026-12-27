@@ -67,6 +67,11 @@ export default function HomeScreen() {
       <View style={styles.actions}>
         <PrimaryButton label="散髪を記録する" onPress={() => router.push('/record')} />
         <PrimaryButton
+          label="いまの髪型を撮る"
+          variant="secondary"
+          onPress={() => router.push('/current')}
+        />
+        <PrimaryButton
           label="写真を比較する"
           variant="secondary"
           onPress={() => router.push('/compare')}
