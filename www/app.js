@@ -130,7 +130,7 @@ function renderHistory(root) {
   items.forEach((rec) => {
     const div = document.createElement("div");
     div.className = "card history-item";
-    const thumb = rec.currentPhotoUri || rec.idealPhotoUri;
+    const thumb = rec.idealPhotoUri || rec.currentPhotoUri;
     div.innerHTML = `${thumb ? `<img src="${thumb}" alt="" />` : `<div class="ph"></div>`}
       <div><strong>${formatJa(rec.date)}</strong><p class="muted">${rec.memo || "メモなし"}</p></div>`;
     root.appendChild(div);
@@ -265,8 +265,8 @@ function renderRecord(root) {
     <div class="card">
       <label class="block">散髪した日</label>
       <input type="date" id="cutDate" value="${todayIso()}" />
-      ${photoBlockHtml("ideal", "理想の状態（散髪直後）の写真")}
-      ${photoBlockHtml("current", "いまの髪型の写真（任意）")}
+      ${photoBlockHtml("ideal", "理想の状態（散髪直後）— 履歴に載ります")}
+      ${photoBlockHtml("current", "いまの髪型（任意）— 伸びの記録・比較の「いま」用")}
       <label class="block">メモ</label>
       <textarea id="memo" placeholder="店名・スタイルなど"></textarea>
       <button type="button" class="btn" id="saveRecord">保存する</button>
@@ -289,11 +289,14 @@ function renderRecord(root) {
     const date = root.querySelector("#cutDate").value;
     if (!date) return alert("日付を選んでください");
     const rec = { id: uid(), date, memo: root.querySelector("#memo").value.trim() };
-    if (idealDraft.uri) {
-      rec.idealPhotoUri = idealDraft.uri;
-      state.settings.idealPhotoUri = idealDraft.uri;
+    let ideal = idealDraft.uri;
+    const current = currentDraft.uri;
+    if (!ideal && current) ideal = current;
+    if (ideal) {
+      rec.idealPhotoUri = ideal;
+      state.settings.idealPhotoUri = ideal;
     }
-    if (currentDraft.uri) rec.currentPhotoUri = currentDraft.uri;
+    if (current && current !== ideal) rec.currentPhotoUri = current;
     state.records.push(rec);
     saveState(state);
     maybeNotify();

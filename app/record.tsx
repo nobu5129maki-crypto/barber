@@ -24,12 +24,17 @@ export default function RecordScreen() {
     if (!date) return;
     setSaving(true);
     try {
+      // 履歴は「散髪直後（理想）」を表示。理想だけ未入力で「いま」だけ撮った場合は理想として扱う
+      let ideal = idealUri;
+      const current = currentUri;
+      if (!ideal && current) ideal = current;
+
       const record: HaircutRecord = {
         id: `r_${Date.now()}`,
         date,
         memo: memo.trim() || undefined,
-        idealPhotoUri: idealUri,
-        currentPhotoUri: currentUri,
+        idealPhotoUri: ideal,
+        currentPhotoUri: current && current !== ideal ? current : undefined,
       };
       await addRecord(record);
       router.back();
@@ -51,10 +56,16 @@ export default function RecordScreen() {
 
         <PhotoSourceButtons
           label="理想の状態（散髪直後）"
+          hint="履歴に載るメインの写真です。散髪した直後の写真をここに登録してください。"
           uri={idealUri}
           onChange={(u) => setIdealUri(u)}
         />
-        <PhotoSourceButtons label="いまの髪型（任意）" uri={currentUri} onChange={(u) => setCurrentUri(u)} />
+        <PhotoSourceButtons
+          label="いまの髪型（任意）"
+          hint="散髪から伸ばしている途中の記録用です。比較画面の「いま」に使います。"
+          uri={currentUri}
+          onChange={(u) => setCurrentUri(u)}
+        />
 
         <AppText style={styles.label}>メモ</AppText>
         <TextInput

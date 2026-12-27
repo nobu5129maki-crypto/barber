@@ -7,6 +7,7 @@ import { persistImageUri } from '@/lib/persistImage';
 
 type Props = {
   label: string;
+  hint?: string;
   uri?: string;
   onChange: (uri: string | undefined) => void;
 };
@@ -41,10 +42,11 @@ async function pickFromLibrary(): Promise<string | undefined> {
   return persistImageUri(result.assets[0].uri);
 }
 
-export function PhotoSourceButtons({ label, uri, onChange }: Props) {
+export function PhotoSourceButtons({ label, hint, uri, onChange }: Props) {
   return (
     <View style={styles.block}>
       <AppText style={styles.label}>{label}</AppText>
+      {hint ? <AppText muted style={styles.fieldHint}>{hint}</AppText> : null}
       <View style={styles.row}>
         <Pressable
           style={[styles.btn, styles.btnPrimary]}
@@ -76,6 +78,7 @@ export function PhotoSourceButtons({ label, uri, onChange }: Props) {
 const styles = StyleSheet.create({
   block: { marginTop: AppTheme.spacing.md },
   label: { fontWeight: '600', marginBottom: AppTheme.spacing.xs },
+  fieldHint: { marginBottom: AppTheme.spacing.xs, lineHeight: 22, fontSize: AppTheme.fontSize.caption },
   row: { flexDirection: 'row', gap: AppTheme.spacing.sm },
   btn: {
     flex: 1,
