@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="散髪サポート" />
+  <meta name="theme-color" content="#2D5F4F" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="login.css?v=1" />
+  <title>散髪サポート — ログイン</title>
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <div class="login-brand">
+      <img src="icons/icon-180.png" alt="" width="72" height="72" />
+      <h1>散髪サポート</h1>
+      <p class="login-lead">定期散髪の記録とリマインド（購入者専用）</p>
+    </div>
+
+    <section class="card" aria-labelledby="installTitle">
+      <h2 id="installTitle">ホーム画面へ追加</h2>
+      <p>スマホにインストールして、アイコンから開けます（ログイン前でも手順は表示できます）。</p>
+      <div class="login-install-actions">
+        <button type="button" id="installAppBtn" class="primary-btn" hidden>インストール（Android）</button>
+        <button type="button" id="installIosBtn" class="secondary-btn">iPhoneの手順</button>
+      </div>
+      <p id="installHint" class="login-install-hint">Android は「インストール」、iPhone は Safari で共有 → ホーム画面に追加</p>
+    </section>
+
+    <section class="card" aria-labelledby="loginTitle">
+      <h2 id="loginTitle">ログイン</h2>
+      <form id="loginForm" autocomplete="on">
+        <label>ログインID
+          <input id="loginId" name="login_id" type="text" autocomplete="username" required />
+        </label>
+        <label>パスワード
+          <span class="password-wrap">
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
+            <button type="button" id="togglePasswordBtn" class="text-btn" aria-pressed="false">表示</button>
+          </span>
+        </label>
+        <p id="loginError" class="login-error" hidden></p>
+        <button type="submit" class="primary-btn" id="loginSubmitBtn">ログインして使う</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="installHelpModal" class="modal" hidden>
+    <div class="modal-card">
+      <h2>ホーム画面に追加（iPhone）</h2>
+      <ol>
+        <li><strong>Safari</strong> でこのページを開く</li>
+        <li>共有ボタン（□↑）→ <strong>ホーム画面に追加</strong></li>
+      </ol>
+      <button type="button" id="closeInstallHelpBtn" class="primary-btn">OK</button>
+    </div>
+  </div>
+  <script src="login.js?v=1"></script>
+</body>
+</html>
