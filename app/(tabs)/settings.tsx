@@ -1,16 +1,32 @@
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
+import {
+  INTERVAL_WEEK_PRESETS,
+  INTERVAL_WEEKS_MAX,
+  INTERVAL_WEEKS_MIN,
+  clampIntervalWeeks,
+  isPresetIntervalWeeks,
+} from '@/constants/interval';
 import { AppTheme } from '@/constants/theme';
 import { useAppData } from '@/contexts/AppDataContext';
 import { useAuth } from '@/contexts/AuthContext';
 
-const WEEK_OPTIONS = [3, 4, 5, 6, 8];
-
 export default function SettingsScreen() {
   const { settings, persistSettings } = useAppData();
   const { logout } = useAuth();
+  const [customWeeks, setCustomWeeks] = useState(
+    () => String(isPresetIntervalWeeks(settings.intervalWeeks) ? '' : settings.intervalWeeks),
+  );
+  const usingCustom = !isPresetIntervalWeeks(settings.intervalWeeks);
+
+  const applyCustom = () => {
+    const n = clampIntervalWeeks(Number(customWeeks));
+    if (!customWeeks.trim() || n < INTERVAL_WEEKS_MIN) return;
+    persistSettings({ ...settings, intervalWeeks: n });
+  };
 
   return (
     <ScreenContainer scroll>
@@ -18,24 +34,47 @@ export default function SettingsScreen() {
         設定
       </AppText>
       <AppText muted style={styles.lead}>
-        カット間隔と通知を調整できます。
+        カット間隔と通知を調整できます。よく使う週数はボタン、それ以外は下で自由に指定できます。
       </AppText>
 
       <View style={styles.card}>
         <AppText variant="bodyLarge" style={styles.rowLabel}>
-          カット間隔
+          カット間隔（よく使う目安）
         </AppText>
         <View style={styles.weekRow}>
-          {WEEK_OPTIONS.map((w) => (
+          {INTERVAL_WEEK_PRESETS.map((w) => (
             <Pressable
               key={w}
-              onPress={() => persistSettings({ ...settings, intervalWeeks: w })}
+              onPress={() => {
+                setCustomWeeks('');
+                persistSettings({ ...settings, intervalWeeks: w });
+              }}
               style={[styles.weekChip, settings.intervalWeeks === w && styles.weekChipActive]}>
               <AppText style={settings.intervalWeeks === w ? styles.weekChipTextActive : undefined}>
                 {w}週
               </AppText>
             </Pressable>
           ))}
+        </View>
+        {usingCustom ? (
+          <AppText muted style={styles.currentCustom}>
+            現在: {settings.intervalWeeks} 週間（自由指定）
+          </AppText>
+        ) : null}
+        <AppText variant="bodyLarge" style={[styles.rowLabel, styles.customLabel]}>
+          自由に指定（{INTERVAL_WEEKS_MIN}〜{INTERVAL_WEEKS_MAX} 週）
+        </AppText>
+        <View style={styles.customRow}>
+          <TextInput
+            value={customWeeks}
+            onChangeText={setCustomWeeks}
+            keyboardType="number-pad"
+            placeholder="例: 18"
+            style={styles.customInput}
+          />
+          <Pressable style={styles.applyBtn} onPress={applyCustom}>
+            <AppText style={styles.applyBtnText}>適用</AppText>
+          </Pressable>
         </View>
       </View>
 
@@ -61,7 +100,7 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   title: { fontWeight: '700', marginBottom: AppTheme.spacing.sm },
-  lead: { marginBottom: AppTheme.spacing.lg },
+  lead: { marginBottom: AppTheme.spacing.lg, lineHeight: 26 },
   card: {
     backgroundColor: AppTheme.colors.surface,
     borderRadius: AppTheme.radius.md,
@@ -72,6 +111,8 @@ const styles = StyleSheet.create({
     gap: AppTheme.spacing.sm,
   },
   rowLabel: { fontWeight: '600' },
+  customLabel: { marginTop: AppTheme.spacing.sm },
+  currentCustom: { marginTop: 4 },
   weekRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   weekChip: {
     minWidth: 56,
@@ -85,6 +126,25 @@ const styles = StyleSheet.create({
   },
   weekChipActive: { borderColor: AppTheme.colors.primary, backgroundColor: '#E6F0EC' },
   weekChipTextActive: { color: AppTheme.colors.primary, fontWeight: '700' },
+  customRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  customInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: AppTheme.colors.border,
+    borderRadius: AppTheme.radius.sm,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: AppTheme.fontSize.body,
+    backgroundColor: AppTheme.colors.surface,
+  },
+  applyBtn: {
+    minHeight: 48,
+    paddingHorizontal: 18,
+    borderRadius: AppTheme.radius.sm,
+    backgroundColor: AppTheme.colors.primary,
+    justifyContent: 'center',
+  },
+  applyBtnText: { color: '#fff', fontWeight: '600', fontSize: AppTheme.fontSize.body },
   switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   logout: {
     marginTop: AppTheme.spacing.lg,

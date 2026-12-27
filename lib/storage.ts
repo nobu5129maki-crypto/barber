@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { clampIntervalWeeks } from '@/constants/interval';
 import { DEFAULT_SETTINGS, type AppSettings, type HaircutRecord } from '@/types/haircut';
 
 const KEYS = {
@@ -17,8 +18,17 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
     AsyncStorage.getItem(KEYS.settings),
     AsyncStorage.getItem(KEYS.records),
   ]);
+  const parsedSettings = settingsRaw ? (JSON.parse(settingsRaw) as AppSettings) : null;
   return {
-    settings: settingsRaw ? { ...DEFAULT_SETTINGS, ...JSON.parse(settingsRaw) } : DEFAULT_SETTINGS,
+    settings: parsedSettings
+      ? {
+          ...DEFAULT_SETTINGS,
+          ...parsedSettings,
+          intervalWeeks: clampIntervalWeeks(
+            parsedSettings.intervalWeeks ?? DEFAULT_SETTINGS.intervalWeeks,
+          ),
+        }
+      : DEFAULT_SETTINGS,
     records: recordsRaw ? JSON.parse(recordsRaw) : [],
   };
 }

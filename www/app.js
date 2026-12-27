@@ -1,4 +1,13 @@
 const STORAGE_KEY = "barber-app-data-v1";
+const INTERVAL_PRESETS = [3, 4, 5, 6, 8, 10, 12, 16, 20];
+const INTERVAL_MIN = 1;
+const INTERVAL_MAX = 52;
+
+function clampWeeks(n) {
+  const x = Math.round(Number(n));
+  if (!Number.isFinite(x)) return 4;
+  return Math.min(INTERVAL_MAX, Math.max(INTERVAL_MIN, x));
+}
 
 const defaultState = () => ({
   settings: { intervalWeeks: 4, idealPhotoUri: "", notifyEnabled: true },
@@ -10,8 +19,10 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
+    const settings = { ...defaultState().settings, ...(parsed.settings || {}) };
+    settings.intervalWeeks = clampWeeks(settings.intervalWeeks);
     return {
-      settings: { ...defaultState().settings, ...(parsed.settings || {}) },
+      settings,
       records: Array.isArray(parsed.records) ? parsed.records : [],
     };
   } catch {
@@ -127,20 +138,38 @@ function renderHistory(root) {
 }
 
 function renderSettings(root) {
+  const cur = state.settings.intervalWeeks;
+  const presetOpts = INTERVAL_PRESETS.map(
+    (w) => `<option value="${w}" ${cur === w ? "selected" : ""}>${w} 週間</option>`,
+  ).join("");
+  const customSelected = !INTERVAL_PRESETS.includes(cur);
   root.innerHTML = `
     <h1>設定</h1>
     <div class="card">
-      <label class="block">カット間隔（週）</label>
+      <label class="block">カット間隔（よく使う目安）</label>
       <select id="intervalWeeks">
-        ${[3, 4, 5, 6, 8].map((w) => `<option value="${w}" ${state.settings.intervalWeeks === w ? "selected" : ""}>${w} 週間</option>`).join("")}
+        ${presetOpts}
+        <option value="custom" ${customSelected ? "selected" : ""}>その他（自由入力）</option>
       </select>
+      <label class="block" id="customWeeksWrap" ${customSelected ? "" : "hidden"}>週数（${INTERVAL_MIN}〜${INTERVAL_MAX}）</label>
+      <input type="number" id="customWeeks" min="${INTERVAL_MIN}" max="${INTERVAL_MAX}" value="${customSelected ? cur : ""}" placeholder="例: 18" ${customSelected ? "" : "hidden"} />
       <label class="block"><input type="checkbox" id="notifyEnabled" ${state.settings.notifyEnabled ? "checked" : ""} /> ブラウザ通知を使う（対応端末のみ）</label>
       <button type="button" class="btn secondary" id="saveSettings">保存</button>
     </div>
     <button type="button" class="btn danger" id="logoutBtn">ログアウト</button>
   `;
+  const sel = root.querySelector("#intervalWeeks");
+  const customInput = root.querySelector("#customWeeks");
+  const customWrap = root.querySelector("#customWeeksWrap");
+  sel.onchange = () => {
+    const isCustom = sel.value === "custom";
+    customWrap.hidden = !isCustom;
+    customInput.hidden = !isCustom;
+  };
   root.querySelector("#saveSettings").onclick = async () => {
-    state.settings.intervalWeeks = Number(root.querySelector("#intervalWeeks").value);
+    let weeks =
+      sel.value === "custom" ? clampWeeks(customInput.value) : clampWeeks(sel.value);
+    state.settings.intervalWeeks = weeks;
     state.settings.notifyEnabled = root.querySelector("#notifyEnabled").checked;
     saveState(state);
     if (state.settings.notifyEnabled && "Notification" in window) {
