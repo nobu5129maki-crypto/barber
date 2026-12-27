@@ -1,0 +1,74 @@
+* { box-sizing: border-box; }
+body.login-page {
+  margin: 0;
+  font-family: "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+  background: #f4f1ec;
+  color: #1e2a32;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.login-shell { max-width: 440px; margin: 0 auto; padding: 24px 18px 40px; }
+.login-brand { text-align: center; margin-bottom: 20px; }
+.login-brand img { border-radius: 22px; box-shadow: 0 8px 20px rgba(30,42,50,.12); }
+.login-brand h1 { margin: 12px 0 4px; font-size: 1.5rem; }
+.login-lead { color: #5c6b76; margin: 0; }
+.card {
+  background: #fff;
+  border: 1px solid #d8d2c8;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+label { display: block; font-weight: 600; margin-bottom: 14px; }
+input {
+  display: block;
+  width: 100%;
+  font-size: 1.05rem;
+  padding: 12px 14px;
+  margin-top: 6px;
+  border: 1px solid #d8d2c8;
+  border-radius: 12px;
+}
+.password-wrap { display: flex; gap: 8px; align-items: center; }
+.password-wrap input { flex: 1; }
+.text-btn {
+  background: none;
+  border: none;
+  color: #2d5f4f;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 8px;
+  min-width: 52px;
+}
+.primary-btn {
+  width: 100%;
+  border: none;
+  background: #2d5f4f;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 16px;
+  border-radius: 14px;
+  margin-top: 8px;
+}
+.secondary-btn {
+  width: 100%;
+  border: 2px solid #2d5f4f;
+  background: #fff;
+  color: #2d5f4f;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 12px;
+  border-radius: 14px;
+}
+.login-error { color: #b54a4a; font-weight: 600; }
+.login-install-actions { display: flex; flex-direction: column; gap: 10px; }
+.login-install-hint { color: #5c6b76; font-size: 0.95rem; }
+.modal[hidden] { display: none; }
+.modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-card {
+  background: #fff; border-radius: 16px; padding: 20px; max-width: 400px;
+}
