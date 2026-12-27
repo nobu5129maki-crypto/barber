@@ -290,8 +290,8 @@ function renderRecord(root) {
     <div class="card">
       <label class="block">散髪した日</label>
       <input type="date" id="cutDate" value="${todayIso()}" />
-      ${photoBlockHtml("ideal", "理想の状態（散髪直後）— 履歴に載ります")}
-      <p class="muted">伸びだけ記録する場合はホームの「いまの髪型を撮る」を使ってください。</p>
+      ${photoBlockHtml("ideal", "理想の状態（散髪直後）— 任意")}
+      <p class="muted">日付だけでも保存できます。伸びの写真はホームの「いまの髪型を撮る」を使います。</p>
       <label class="block">メモ</label>
       <textarea id="memo" placeholder="店名・スタイルなど"></textarea>
       <button type="button" class="btn" id="saveRecord">保存する</button>
@@ -310,11 +310,11 @@ function renderRecord(root) {
   root.querySelector("#saveRecord").onclick = async () => {
     const date = root.querySelector("#cutDate").value;
     if (!date) return alert("日付を選んでください");
-    if (!idealDraft.uri) {
-      return alert("散髪直後の写真を登録してください。伸びだけ記録する場合はホームの「いまの髪型を撮る」を使ってください。");
+    const rec = { id: uid(), date, memo: root.querySelector("#memo").value.trim() };
+    if (idealDraft.uri) {
+      rec.idealPhotoUri = idealDraft.uri;
+      state.settings.idealPhotoUri = idealDraft.uri;
     }
-    const rec = { id: uid(), date, memo: root.querySelector("#memo").value.trim(), idealPhotoUri: idealDraft.uri };
-    state.settings.idealPhotoUri = idealDraft.uri;
     state.records.push(rec);
     saveState(state);
     maybeNotify();

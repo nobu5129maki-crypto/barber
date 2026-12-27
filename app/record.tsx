@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, TextInput } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 
 import { PhotoSourceButtons } from '@/components/PhotoSourceButtons';
@@ -21,13 +21,6 @@ export default function RecordScreen() {
 
   const onSave = async () => {
     if (!date) return;
-    if (!idealUri) {
-      Alert.alert(
-        '散髪直後の写真が必要です',
-        '履歴に載せるのは「散髪した日」の記録です。伸びだけ記録する場合はホームの「いまの髪型を撮る」を使ってください。',
-      );
-      return;
-    }
     setSaving(true);
     try {
       const record: HaircutRecord = {
@@ -48,7 +41,7 @@ export default function RecordScreen() {
       <Stack.Screen options={{ title: '散髪を記録' }} />
       <ScreenContainer scroll>
         <AppText muted style={styles.lead}>
-          散髪した日と、直後の写真を履歴に残します。
+          散髪した日だけでも記録できます。写真は任意です（付けると履歴・比較に便利です）。
         </AppText>
 
         <AppText style={styles.label}>散髪した日（YYYY-MM-DD）</AppText>
@@ -56,7 +49,7 @@ export default function RecordScreen() {
 
         <PhotoSourceButtons
           label="理想の状態（散髪直後）"
-          hint="履歴に載る写真です。"
+          hint="任意。散髪直後の写真を付けると履歴と比較に使えます。"
           uri={idealUri}
           onChange={(u) => setIdealUri(u)}
         />
