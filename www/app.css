@@ -76,6 +76,18 @@ textarea { min-height: 88px; resize: vertical; }
 }
 .tab.active { color: #2d5f4f; }
 .history-item { display: flex; gap: 12px; align-items: center; }
+.history-body { flex: 1; min-width: 0; }
+.history-delete {
+  flex-shrink: 0;
+  border: 2px solid #b54a4a;
+  background: #fff;
+  color: #b54a4a;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 10px 14px;
+  border-radius: 10px;
+  min-height: 44px;
+}
 .history-item img, .history-item .ph {
   width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: #ebe6de;
 }

@@ -120,9 +120,30 @@ function renderHome(root) {
   root.querySelector("#goCompare").onclick = () => showPanel("compare");
 }
 
+function settingsAfterRecordsChange(records) {
+  if (!records.length) {
+    state.settings.lastHaircutDate = undefined;
+    state.settings.idealPhotoUri = "";
+    return;
+  }
+  const sorted = [...records].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const last = sorted[0];
+  state.settings.lastHaircutDate = last.date;
+  const ideal = sorted.find((r) => r.idealPhotoUri)?.idealPhotoUri;
+  state.settings.idealPhotoUri = last.idealPhotoUri || ideal || "";
+}
+
+function deleteRecordById(id) {
+  if (!confirm("この散髪の記録を削除します。元に戻せません。よろしいですか？")) return;
+  state.records = state.records.filter((r) => r.id !== id);
+  settingsAfterRecordsChange(state.records);
+  saveState(state);
+  render();
+}
+
 function renderHistory(root) {
   const items = [...state.records].sort((a, b) => (a.date < b.date ? 1 : -1));
-  root.innerHTML = `<h1>カット履歴</h1><p class="muted">日付・写真・メモ</p>`;
+  root.innerHTML = `<h1>カット履歴</h1><p class="muted">誤った記録は「削除」から消せます。</p>`;
   if (!items.length) {
     root.innerHTML += `<div class="card"><p>まだ記録がありません。</p></div>`;
     return;
@@ -132,7 +153,9 @@ function renderHistory(root) {
     div.className = "card history-item";
     const thumb = rec.idealPhotoUri || rec.currentPhotoUri;
     div.innerHTML = `${thumb ? `<img src="${thumb}" alt="" />` : `<div class="ph"></div>`}
-      <div><strong>${formatJa(rec.date)}</strong><p class="muted">${rec.memo || "メモなし"}</p></div>`;
+      <div class="history-body"><strong>${formatJa(rec.date)}</strong><p class="muted">${rec.memo || "メモなし"}</p></div>
+      <button type="button" class="history-delete" data-id="${rec.id}">削除</button>`;
+    div.querySelector(".history-delete").onclick = () => deleteRecordById(rec.id);
     root.appendChild(div);
   });
 }

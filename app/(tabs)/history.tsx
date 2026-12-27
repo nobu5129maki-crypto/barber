@@ -1,4 +1,4 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { Alert, Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
@@ -6,8 +6,15 @@ import { AppTheme } from '@/constants/theme';
 import { useAppData } from '@/contexts/AppDataContext';
 import { formatJapaneseDate } from '@/lib/dates';
 
+function confirmDelete(onYes: () => void) {
+  Alert.alert('記録を削除', 'この散髪の記録を削除します。元に戻せません。よろしいですか？', [
+    { text: 'キャンセル', style: 'cancel' },
+    { text: '削除する', style: 'destructive', onPress: onYes },
+  ]);
+}
+
 export default function HistoryScreen() {
-  const { records } = useAppData();
+  const { records, deleteRecord } = useAppData();
   const items = [...records].sort((a, b) => (a.date < b.date ? 1 : -1));
 
   return (
@@ -16,7 +23,7 @@ export default function HistoryScreen() {
         カット履歴
       </AppText>
       <AppText muted style={styles.lead}>
-        日付・写真・メモを一覧で振り返れます。
+        日付・写真・メモを一覧で振り返れます。誤った記録は「削除」から消せます。
       </AppText>
 
       {items.length === 0 ? (
@@ -40,6 +47,13 @@ export default function HistoryScreen() {
                 </AppText>
                 <AppText muted>{rec.memo || 'メモなし'}</AppText>
               </View>
+              <Pressable
+                style={styles.deleteBtn}
+                accessibilityRole="button"
+                accessibilityLabel="この記録を削除"
+                onPress={() => confirmDelete(() => deleteRecord(rec.id))}>
+                <AppText style={styles.deleteBtnText}>削除</AppText>
+              </Pressable>
             </View>
           );
         })
@@ -50,7 +64,7 @@ export default function HistoryScreen() {
 
 const styles = StyleSheet.create({
   title: { fontWeight: '700', marginBottom: AppTheme.spacing.sm },
-  lead: { marginBottom: AppTheme.spacing.lg },
+  lead: { marginBottom: AppTheme.spacing.lg, lineHeight: 26 },
   empty: {
     backgroundColor: AppTheme.colors.surface,
     borderRadius: AppTheme.radius.lg,
@@ -74,4 +88,15 @@ const styles = StyleSheet.create({
   thumbEmpty: { backgroundColor: '#EBE6DE' },
   itemBody: { flex: 1 },
   itemDate: { fontWeight: '600' },
+  deleteBtn: {
+    minHeight: 44,
+    minWidth: 56,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: AppTheme.colors.danger,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteBtnText: { color: AppTheme.colors.danger, fontWeight: '700', fontSize: AppTheme.fontSize.body },
 });

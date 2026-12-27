@@ -7,3 +7,11 @@ export async function persistImageUri(uri: string): Promise<string> {
   await FileSystem.copyAsync({ from: uri, to: dest });
   return dest;
 }
+
+export async function deleteLocalImageIfExists(uri?: string): Promise<void> {
+  if (!uri || !uri.startsWith('file://')) return;
+  const dir = FileSystem.documentDirectory;
+  if (!dir || !uri.startsWith(dir)) return;
+  const info = await FileSystem.getInfoAsync(uri);
+  if (info.exists) await FileSystem.deleteAsync(uri, { idempotent: true });
+}

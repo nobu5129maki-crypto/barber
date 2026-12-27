@@ -1,6 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
+import { deleteLocalImageIfExists } from '@/lib/persistImage';
 import { scheduleNextHaircutReminder } from '@/lib/notifications';
+import { settingsAfterRecordsChange } from '@/lib/records';
 import { loadPersistedAppData, saveRecords, saveSettings } from '@/lib/storage';
 import { DEFAULT_SETTINGS, type AppSettings, type HaircutRecord } from '@/types/haircut';
 
@@ -10,6 +12,7 @@ type AppDataContextValue = {
   setSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
   records: HaircutRecord[];
   addRecord: (record: HaircutRecord) => Promise<void>;
+  deleteRecord: (id: string) => Promise<void>;
   persistSettings: (next: AppSettings) => Promise<void>;
 };
 
@@ -53,9 +56,31 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
+  const deleteRecord = useCallback(async (id: string) => {
+    const persisted = await loadPersistedAppData();
+    const target = persisted.records.find((r) => r.id === id);
+    if (!target) return;
+
+    const nextRecords = persisted.records.filter((r) => r.id !== id);
+    await saveRecords(nextRecords);
+    setRecords(nextRecords);
+
+    const nextSettings = settingsAfterRecordsChange(persisted.settings, nextRecords);
+    await saveSettings(nextSettings);
+    setSettings(nextSettings);
+
+    const last = nextRecords.length
+      ? [...nextRecords].sort((a, b) => (a.date < b.date ? 1 : -1))[0]
+      : undefined;
+    await scheduleNextHaircutReminder(nextSettings, last?.date);
+
+    await deleteLocalImageIfExists(target.idealPhotoUri);
+    await deleteLocalImageIfExists(target.currentPhotoUri);
+  }, []);
+
   const value = useMemo(
-    () => ({ hydrated, settings, setSettings, records, addRecord, persistSettings }),
-    [hydrated, settings, records, addRecord, persistSettings],
+    () => ({ hydrated, settings, setSettings, records, addRecord, deleteRecord, persistSettings }),
+    [hydrated, settings, records, addRecord, deleteRecord, persistSettings],
   );
 
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;
