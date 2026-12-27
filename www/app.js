@@ -186,13 +186,77 @@ function renderSettings(root) {
   };
 }
 
-function readFileAsDataUrl(file) {
+function compressImageFile(file) {
   return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result);
-    r.onerror = reject;
-    r.readAsDataURL(file);
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxEdge = 1280;
+      let w = img.naturalWidth;
+      let h = img.naturalHeight;
+      if (w > maxEdge || h > maxEdge) {
+        const scale = maxEdge / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        reject(new Error("画像処理に失敗しました"));
+        return;
+      }
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("画像を読み込めませんでした"));
+    };
+    img.src = objectUrl;
   });
+}
+
+function bindPhotoPicker(root, key) {
+  const draft = { uri: "" };
+  const preview = root.querySelector(`#${key}Preview`);
+  const assign = async (file) => {
+    if (!file) return;
+    try {
+      draft.uri = await compressImageFile(file);
+      preview.src = draft.uri;
+      preview.hidden = false;
+    } catch {
+      alert("写真を表示できませんでした。別の画像をお試しください。");
+    }
+  };
+  root.querySelector(`#${key}CameraBtn`).onclick = () => root.querySelector(`#${key}Camera`).click();
+  root.querySelector(`#${key}GalleryBtn`).onclick = () => root.querySelector(`#${key}Gallery`).click();
+  root.querySelector(`#${key}Camera`).addEventListener("change", (e) => {
+    assign(e.target.files?.[0]);
+    e.target.value = "";
+  });
+  root.querySelector(`#${key}Gallery`).addEventListener("change", (e) => {
+    assign(e.target.files?.[0]);
+    e.target.value = "";
+  });
+  return draft;
+}
+
+function photoBlockHtml(key, title) {
+  return `
+    <label class="block">${title}</label>
+    <div class="row2">
+      <button type="button" class="btn secondary" id="${key}CameraBtn">カメラで撮る</button>
+      <button type="button" class="btn secondary" id="${key}GalleryBtn">写真を選ぶ</button>
+    </div>
+    <input type="file" id="${key}Camera" accept="image/*" capture="environment" hidden />
+    <input type="file" id="${key}Gallery" accept="image/*" hidden />
+    <img id="${key}Preview" class="photo-preview" alt="プレビュー" hidden />
+    <p class="muted photo-hint" id="${key}Hint">撮影または選択すると、下にプレビューが表示されます。</p>
+  `;
 }
 
 function renderRecord(root) {
@@ -201,29 +265,35 @@ function renderRecord(root) {
     <div class="card">
       <label class="block">散髪した日</label>
       <input type="date" id="cutDate" value="${todayIso()}" />
-      <label class="block">理想の状態（散髪直後）の写真</label>
-      <input type="file" accept="image/*" capture="user" id="idealPhoto" />
-      <label class="block">いまの髪型の写真（任意）</label>
-      <input type="file" accept="image/*" capture="user" id="currentPhoto" />
+      ${photoBlockHtml("ideal", "理想の状態（散髪直後）の写真")}
+      ${photoBlockHtml("current", "いまの髪型の写真（任意）")}
       <label class="block">メモ</label>
       <textarea id="memo" placeholder="店名・スタイルなど"></textarea>
       <button type="button" class="btn" id="saveRecord">保存する</button>
       <button type="button" class="btn secondary" id="cancelRecord">キャンセル</button>
     </div>
   `;
+  const idealDraft = bindPhotoPicker(root, "ideal");
+  const currentDraft = bindPhotoPicker(root, "current");
+  const hideHint = (key) => {
+    const el = root.querySelector(`#${key}Hint`);
+    if (el) el.hidden = true;
+  };
+  root.querySelector("#idealCamera").addEventListener("change", () => hideHint("ideal"));
+  root.querySelector("#idealGallery").addEventListener("change", () => hideHint("ideal"));
+  root.querySelector("#currentCamera").addEventListener("change", () => hideHint("current"));
+  root.querySelector("#currentGallery").addEventListener("change", () => hideHint("current"));
+
   root.querySelector("#cancelRecord").onclick = () => showPanel("home");
   root.querySelector("#saveRecord").onclick = async () => {
     const date = root.querySelector("#cutDate").value;
     if (!date) return alert("日付を選んでください");
-    const idealFile = root.querySelector("#idealPhoto").files[0];
-    const currentFile = root.querySelector("#currentPhoto").files[0];
-  const rec = { id: uid(), date, memo: root.querySelector("#memo").value.trim() };
-    if (idealFile) {
-      const uri = await readFileAsDataUrl(idealFile);
-      rec.idealPhotoUri = uri;
-      state.settings.idealPhotoUri = uri;
+    const rec = { id: uid(), date, memo: root.querySelector("#memo").value.trim() };
+    if (idealDraft.uri) {
+      rec.idealPhotoUri = idealDraft.uri;
+      state.settings.idealPhotoUri = idealDraft.uri;
     }
-    if (currentFile) rec.currentPhotoUri = await readFileAsDataUrl(currentFile);
+    if (currentDraft.uri) rec.currentPhotoUri = currentDraft.uri;
     state.records.push(rec);
     saveState(state);
     maybeNotify();

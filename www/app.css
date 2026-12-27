@@ -82,3 +82,16 @@ textarea { min-height: 88px; resize: vertical; }
 .panel[hidden] { display: none; }
 .bar { height: 10px; background: #ebe6de; border-radius: 8px; overflow: hidden; margin-top: 8px; }
 .bar > span { display: block; height: 100%; background: #2d5f4f; border-radius: 8px; }
+.photo-preview {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 12px auto 0;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid #d8d2c8;
+  background: #ebe6de;
+}
+.photo-preview[hidden] { display: none; }
+.photo-hint { font-size: 0.95rem; margin-top: 8px; }
