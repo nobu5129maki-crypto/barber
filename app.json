@@ -1,0 +1,68 @@
+{
+  "expo": {
+    "name": "散髪サポート",
+    "slug": "barber",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "barber",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "jp.xsrv.barber",
+      "infoPlist": {
+        "NSCameraUsageDescription": "散髪前後の写真を記録するためにカメラを使います。",
+        "NSPhotoLibraryUsageDescription": "記録した写真を保存・表示するために写真ライブラリへアクセスします。"
+      }
+    },
+    "android": {
+      "package": "jp.xsrv.barber",
+      "permissions": [
+        "CAMERA",
+        "POST_NOTIFICATIONS",
+        "READ_MEDIA_IMAGES"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#2D5F4F",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "server",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#F4F1EC"
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#2D5F4F"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "散髪の記録写真を選ぶために写真ライブラリへアクセスします。",
+          "cameraPermission": "散髪前後の写真を撮るためにカメラを使います。"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
